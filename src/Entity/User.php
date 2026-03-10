@@ -1,12 +1,12 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Entity;
-use DateTimeZone;
-use Symfony\Component\Clock\DatePoint;
 use ApiPlatform\Metadata\ApiResource;
 use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
@@ -23,10 +23,13 @@ class User
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank()]
     #[Groups(['user:read', 'user:write'])]
     private ?string $givenName = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank()]
+    #
     #[Groups(['user:read', 'user:write'])]
     private ?string $email = null;
 

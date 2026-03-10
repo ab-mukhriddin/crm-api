@@ -1,31 +1,51 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use App\Repository\ClientRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ClientRepository::class)]
-#[ApiResource]
+#[ApiResource(
+    normalizationContext: ['groups' => ['client:read']],
+    denormalizationContext: ['groups' => ['client:write']]
+)]
+
+#[UniqueEntity('email')]
+
 class Client
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['client:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank()]
+    #[Groups(['client:read', 'client:write'])]
     private ?string $givenName = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank()]
+    #[Assert\Email()]
+    #[Groups(['client:read', 'client:write'])]
     private ?string $email = null;
 
     #[ORM\Column]
+    #[Assert\NotBlank()]
+    #[Groups(['client:read', 'client:write'])]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotBlank()]
+    #[Groups(['client:read', 'client:write'])]
     private ?Company $company = null;
 
     public function getId(): ?int
@@ -68,12 +88,12 @@ class Client
         return $this;
     }
 
-    public function getIdCompany(): ?Company
+    public function getCompany(): ?Company
     {
         return $this->company;
     }
 
-    public function setIdCompany(?Company $company): static
+    public function setCompany(?Company $company): static
     {
         $this->company = $company;
 
