@@ -3,7 +3,15 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\DateFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use App\Controller\GetClientsByCompanyAction;
 use App\Repository\ClientRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -12,9 +20,30 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ClientRepository::class)]
 #[ApiResource(
+    operations: [
+        new GetCollection(
+            controller: GetClientsByCompanyAction::class
+        ),
+        new Post(
+            denormalizationContext: ['groups' => ['client:craete:write']]
+        ),
+        new Delete(),
+        new Patch()
+    ],
     normalizationContext: ['groups' => ['client:read']],
     denormalizationContext: ['groups' => ['client:write']]
 )]
+
+#[ApiFilter(SearchFilter::class,
+            properties: [
+                'givenName' => 'partial',
+                'email' => 'start',
+                'password' => 'exact',
+                'company' => 'exact'
+            ])]
+
+#[ApiFilter(DateFilter::class,
+            properties: ['updatedAt'])]
 
 #[UniqueEntity('email')]
 
@@ -28,13 +57,13 @@ class Client
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank()]
-    #[Groups(['client:read', 'client:write'])]
+    #[Groups(['client:read', 'client:write', 'client:craete:write'])]
     private ?string $givenName = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank()]
     #[Assert\Email()]
-    #[Groups(['client:read', 'client:write'])]
+    #[Groups(['client:read', 'client:write', 'client:craete:write'])]
     private ?string $email = null;
 
     #[ORM\Column]
@@ -45,11 +74,25 @@ class Client
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotBlank()]
-    #[Groups(['client:read', 'client:write'])]
+    #[Groups(['client:read', 'client:write', 'client:craete:write'])]
     private ?Company $company = null;
 
+
     #[ORM\Column]
+    #[Groups(['client:read', 'client:write'])]
     private ?\DateTimeImmutable $updatedAt = null;
+
+
+    #[ORM\Column(length: 255)]
+    #[Assert\NotBlank()]
+    #[Groups(['client:read', 'client:write', 'client:craete:write'])]
+    private ?string $password = null;
+
+    public function __construct()
+    {
+        $this->createdAt = new \DateTimeImmutable('now', new \DateTimeZone('Asia/Tashkent'));
+        $this->updatedAt = new \DateTimeImmutable('now', new \DateTimeZone('Asia/Tashkent'));
+    }
 
     public function getId(): ?int
     {
@@ -111,6 +154,17 @@ class Client
     public function setUpdatedAt(\DateTimeImmutable $updatedAt): static
     {
         $this->updatedAt = $updatedAt;
+
+        return $this;
+    }
+    public function getPassword(): ?string
+    {
+        return $this->password;
+    }
+
+    public function setPassword(string $password): static
+    {
+        $this->password = $password;
 
         return $this;
     }

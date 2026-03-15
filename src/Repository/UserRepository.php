@@ -17,20 +17,24 @@ class UserRepository extends ServiceEntityRepository
         parent::__construct($registry, User::class);
     }
 
-    //    /**
-    //     * @return User[] Returns an array of User objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('u')
-    //            ->andWhere('u.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('u.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+
+        public function findBySearchField(?string $givenName = null, ?string $email = null, ?string $password = null): array
+        {
+            if($password){
+
+            }
+            return $this->createQueryBuilder('u')
+                ->where('u.givenName LIKE :givenName')
+                ->orWhere('u.email LIKE :email')
+                ->setParameter('givenName', '%'.$givenName.'%')
+                ->setParameter('email', $email.'%')
+                ->orderBy('u.givenName', 'ASC')
+                ->getQuery()
+                ->getResult()
+                ;
+
+
+        }
 
     //    public function findOneBySomeField($value): ?User
     //    {

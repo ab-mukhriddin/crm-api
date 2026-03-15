@@ -17,6 +17,23 @@ class ClientRepository extends ServiceEntityRepository
         parent::__construct($registry, Client::class);
     }
 
+
+    public function findByClientsFiled(): array
+    {
+        return $this->createQueryBuilder('c')
+            ->select(
+                'c.id',
+                'c.givenName',
+                'c.email',
+                'c.password',
+                'cc.name as companyName',
+                'c.updatedAt',
+            )
+            ->leftJoin(join: 'c.company', alias: 'cc')
+            ->getQuery()
+            ->getResult()
+            ;
+    }
     //    /**
     //     * @return Client[] Returns an array of Client objects
     //     */
