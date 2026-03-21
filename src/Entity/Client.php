@@ -15,6 +15,7 @@ use App\Controller\GetClientsByCompanyAction;
 use App\Repository\ClientRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -90,8 +91,8 @@ class Client
 
     public function __construct()
     {
-        $this->createdAt = new \DateTimeImmutable('now', new \DateTimeZone('Asia/Tashkent'));
-        $this->updatedAt = new \DateTimeImmutable('now', new \DateTimeZone('Asia/Tashkent'));
+        $this->createdAt = new DatePoint();
+        $this->updatedAt = new DatePoint();
     }
 
     public function getId(): ?int

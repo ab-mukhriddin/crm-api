@@ -11,9 +11,15 @@ use Symfony\Component\HttpFoundation\Request;
 class GetClientsByCompanyAction extends AbstractController
 {
 
-    public function __invoke(ClientRepository $clientRepository)
+    public function __invoke(Request $request, ClientRepository $clientRepository): array
     {
-        return $clientRepository->findByClientsFiled();
+
+        $givenName = $request->get('givenName');
+        $email = $request->get('email');
+        $password = $request->get('password');
+        $updatedAt = $request->get('updatedAt');
+        $company = $request->get('company');
+        return $clientRepository->findByClientsFiled($givenName, $email, $password, $company, $updatedAt);
     }
 
 }

@@ -18,9 +18,13 @@ class ClientRepository extends ServiceEntityRepository
     }
 
 
-    public function findByClientsFiled(): array
+    public function findByClientsFiled(?string $givenName = null,
+                                       ?string $email = null,
+                                       ?string $password = null,
+                                       ?string $company = null,
+                                       ?array $updatedAT = null): array
     {
-        return $this->createQueryBuilder('c')
+        $qb = $this->createQueryBuilder('c')
             ->select(
                 'c.id',
                 'c.givenName',
@@ -29,10 +33,40 @@ class ClientRepository extends ServiceEntityRepository
                 'cc.name as companyName',
                 'c.updatedAt',
             )
-            ->leftJoin(join: 'c.company', alias: 'cc')
-            ->getQuery()
-            ->getResult()
-            ;
+            ->leftJoin(join: 'c.company', alias: 'cc');
+
+        if($givenName !== null){
+                $qb->andWhere('c.givenName LIKE :givenName')
+                   ->setParameter('givenName', '%' . $givenName . '%');
+        }
+
+        if($email !== null){
+            $qb->andWhere('c.email LIKE :email')
+               ->setParameter('email', $email . '%');
+        }
+
+        if($password !== null){
+            $qb->andWhere('c.password = :password')
+               ->setParameter('password', $password);
+        }
+
+        if($company !== null){
+            $qb->andWhere('cc.name = :company')
+               ->setParameter('company', $company);
+        }
+
+        if($updatedAT !==null){
+            $qb->andWhere('c.updatedAt >= :before')
+               ->setParameter('before', $updatedAT['before'])
+               ->andWhere('c.updatedAt <= :after')
+               ->setParameter('after', $updatedAT['after']);
+            // $qb->andWhere('c.updatedAt > :strictly_before')
+            // ->setParameter('strictly_before', $updatedAT['strictly_before']);
+            // $qb->andWhere('c.updatedAt >= :strictly_after')
+            //    ->setParameter('strictly_after', $updatedAT['strictly_after']);
+        }
+            return $qb->getQuery()
+                     ->getResult();
     }
     //    /**
     //     * @return Client[] Returns an array of Client objects

@@ -8,12 +8,15 @@ use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use App\Controller\MeFeatchAction;
 use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -23,8 +26,15 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: '`user`')]
 #[ApiResource(
     operations: [
+        new Get(
+            uriTemplate: '/users/me',
+            controller: MeFeatchAction::class,
+            normalizationContext: ['groups' => ['user:me']],
+            read: false,
+            name: "api_me"
+        ),
         new GetCollection(
-            
+
         ),
         new Post(
             uriTemplate: '/users/create',
@@ -64,13 +74,13 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank()]
-    #[Groups(['user:read', 'user:write', 'user:create:write'])]
+    #[Groups(['user:read', 'user:write', 'user:create:write', 'user:me'])]
     private ?string $givenName = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank()]
     #[Assert\Email()]
-    #[Groups(['user:read', 'user:write', 'user:create:write'])]
+    #[Groups(['user:read', 'user:write', 'user:create:write', 'user:me'])]
     private ?string $email = null;
 
     #[ORM\Column]
@@ -92,8 +102,8 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
 
     public function __construct()
     {
-        $this->createdAt = new \DateTimeImmutable('now', new \DateTimeZone('Asia/Tashkent'));
-        $this->updatedAt = new \DateTimeImmutable('now', new \DateTimeZone('Asia/Tashkent'));
+        $this->createdAt = new DatePoint();
+        $this->updatedAt = new DatePoint();
     }
 
     public function getId(): ?int
