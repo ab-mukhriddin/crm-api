@@ -51,14 +51,14 @@ class ClientRepository extends ServiceEntityRepository
         }
 
         if($company !== null){
-            $qb->andWhere('cc.name = :company')
-               ->setParameter('company', $company);
+            $qb->andWhere('cc.name LIKE :company')
+               ->setParameter('company', '%' . $company . '%');
         }
 
         if($updatedAT !==null){
-            $qb->andWhere('c.updatedAt >= :before')
+            $qb->andWhere('c.updatedAt <= :before')
                ->setParameter('before', $updatedAT['before'])
-               ->andWhere('c.updatedAt <= :after')
+               ->andWhere('c.updatedAt >= :after')
                ->setParameter('after', $updatedAT['after']);
             // $qb->andWhere('c.updatedAt > :strictly_before')
             // ->setParameter('strictly_before', $updatedAT['strictly_before']);
@@ -66,7 +66,7 @@ class ClientRepository extends ServiceEntityRepository
             //    ->setParameter('strictly_after', $updatedAT['strictly_after']);
         }
             return $qb->getQuery()
-                     ->getResult();
+                      ->getResult();
     }
     //    /**
     //     * @return Client[] Returns an array of Client objects
