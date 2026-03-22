@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use App\Controller\CompanyUpdateAction;
 use App\Repository\CompanyRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -26,7 +27,12 @@ use Symfony\Component\Validator\Constraints as Assert;
             denormalizationContext: ['groups' => ['company:created:write']]
         ),
         new Delete(),
-        new Patch()
+        new Patch(
+            uriTemplate: '/companies/update/{id}',
+            controller: CompanyUpdateAction::class,
+            name: 'updateCompany',
+            denormalizationContext: ['groups' => ['company:update:write']]
+        )
     ],
     normalizationContext: ['groups' => ['company:read']],
     denormalizationContext: ['groups' => ['company:write']]
@@ -51,13 +57,13 @@ class Company
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank()]
-    #[Groups(['company:read', 'company:write', 'company:created:write'])]
+    #[Groups(['company:read', 'company:write', 'company:created:write', 'company:update:write'])]
     private ?string $name = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank()]
     #[Assert\Email()]
-    #[Groups(['company:read', 'company:write', 'company:created:write'])]
+    #[Groups(['company:read', 'company:write', 'company:created:write', 'company:update:write'])]
     private ?string $email = null;
 
     #[ORM\Column]
@@ -67,7 +73,7 @@ class Company
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank()]
-    #[Groups(['company:read', 'company:write', 'company:created:write'])]
+    #[Groups(['company:read', 'company:write', 'company:created:write', 'company:update:write'])]
     private ?string $password = null;
 
     #[ORM\Column]
