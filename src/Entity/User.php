@@ -13,6 +13,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Controller\MeFeatchAction;
+use App\Controller\UserUpdateAction;
 use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -47,7 +48,13 @@ use Symfony\Component\Validator\Constraints as Assert;
             name: 'auth'
         ),
         new Delete(),
-        new Patch()
+        new Patch(
+            uriTemplate: '/users/update/{id}',
+            validate: false,
+            controller: UserUpdateAction::class,
+            name: 'updateUser',
+            denormalizationContext: ['groups' => ['user:update:write']]
+        )
     ],
     normalizationContext: ['groups' => ['user:read']],
     denormalizationContext: ['groups' => ['user:write']],
@@ -74,13 +81,13 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank()]
-    #[Groups(['user:read', 'user:write', 'user:create:write', 'user:me'])]
+    #[Groups(['user:read', 'user:write', 'user:create:write', 'user:me', 'user:update:write'])]
     private ?string $givenName = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank()]
     #[Assert\Email()]
-    #[Groups(['user:read', 'user:write', 'user:create:write', 'user:me'])]
+    #[Groups(['user:read', 'user:write', 'user:create:write', 'user:me', 'user:update:write'])]
     private ?string $email = null;
 
     #[ORM\Column]
@@ -92,7 +99,7 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
     private array $roles = ['ROLE_USER'];
 
     #[ORM\Column(length: 255)]
-    #[Groups(['user:read', 'user:write', 'user:create:write'])]
+    #[Groups(['user:read', 'user:write', 'user:create:write', 'user:update:write'])]
     #[Assert\NotBlank()]
     private ?string $password = null;
 

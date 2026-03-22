@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use App\Controller\ClientUpdateAction;
 use App\Controller\GetClientsByCompanyAction;
 use App\Repository\ClientRepository;
 use Doctrine\ORM\Mapping as ORM;
@@ -29,7 +30,13 @@ use Symfony\Component\Validator\Constraints as Assert;
             denormalizationContext: ['groups' => ['client:craete:write']]
         ),
         new Delete(),
-        new Patch()
+        new Patch(
+            uriTemplate: '/clients/update/{id}',
+            controller: ClientUpdateAction::class,
+            validate: false,
+            name: 'updateClient',
+            denormalizationContext: ['groups' => ['client:update:write']]
+        )
     ],
     normalizationContext: ['groups' => ['client:read']],
     denormalizationContext: ['groups' => ['client:write']]
@@ -58,13 +65,13 @@ class Client
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank()]
-    #[Groups(['client:read', 'client:write', 'client:craete:write'])]
+    #[Groups(['client:read', 'client:write', 'client:craete:write', 'client:update:write'])]
     private ?string $givenName = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank()]
     #[Assert\Email()]
-    #[Groups(['client:read', 'client:write', 'client:craete:write'])]
+    #[Groups(['client:read', 'client:write', 'client:craete:write', 'client:update:write'])]
     private ?string $email = null;
 
     #[ORM\Column]
@@ -75,7 +82,7 @@ class Client
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotBlank()]
-    #[Groups(['client:read', 'client:write', 'client:craete:write'])]
+    #[Groups(['client:read', 'client:write', 'client:craete:write', 'client:update:write'])]
     private ?Company $company = null;
 
 
@@ -86,7 +93,7 @@ class Client
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank()]
-    #[Groups(['client:read', 'client:write', 'client:craete:write'])]
+    #[Groups(['client:read', 'client:write', 'client:craete:write', 'client:update:write'])]
     private ?string $password = null;
 
     public function __construct()
