@@ -32,6 +32,7 @@ class ClientRepository extends ServiceEntityRepository
                 'c.password',
                 'cc.name as companyName',
                 'c.updatedAt',
+                'cc.id as companyId'
             )
             ->leftJoin(join: 'c.company', alias: 'cc');
 
@@ -46,8 +47,8 @@ class ClientRepository extends ServiceEntityRepository
         }
 
         if($password !== null){
-            $qb->andWhere('c.password = :password')
-               ->setParameter('password', $password);
+            $qb->andWhere('c.password LIKE :password')
+               ->setParameter('password', '%' . $password . '%');
         }
 
         if($company !== null){

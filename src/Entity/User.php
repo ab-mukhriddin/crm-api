@@ -64,7 +64,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     properties: [
         'givenName' => 'partial',
         'email' => 'start',
-        'password' => 'exact']
+        'password' => 'partial']
     )]
 #[ApiFilter(
     DateFilter::class,
