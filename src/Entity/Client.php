@@ -44,10 +44,10 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ApiFilter(SearchFilter::class,
             properties: [
-                'givenName' => 'partial',
-                'email' => 'start',
-                'password' => 'exact',
-                'company' => 'exact'
+                'givenName' => '',
+                'email' => '',
+                'password' => '',
+                'company' => ''
             ])]
 
 #[ApiFilter(DateFilter::class,
